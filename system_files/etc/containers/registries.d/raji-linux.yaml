@@ -1,0 +1,3 @@
+docker:
+  ghcr.io/rajilabs/raji-linux:
+    use-sigstore-attachments: true

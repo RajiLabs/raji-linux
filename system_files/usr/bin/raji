@@ -1,0 +1,44 @@
+#!/bin/bash
+# raji: the Raji Linux control command
+set -u
+
+ok()   { printf '  \e[32mOK\e[0m    %s\n' "$1"; }
+warn() { printf '  \e[33mCHECK\e[0m %s\n' "$1"; }
+
+check() {
+    echo "Raji Linux security check"
+    if [[ "$(getenforce 2>/dev/null)" == Enforcing ]]; then ok "App confinement (SELinux) is on"
+    else warn "App confinement (SELinux) is not enforcing"; fi
+
+    if systemctl is-active --quiet firewalld; then ok "Firewall is running"
+    else warn "Firewall is off"; fi
+
+    if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then ok "Secure Boot is on"
+    else warn "Secure Boot is off or unknown (run: ujust enroll-secure-boot-key, then enable it in BIOS)"; fi
+
+    local root
+    root=$(findmnt -nvo SOURCE /sysroot 2>/dev/null || findmnt -nvo SOURCE /)
+    if lsblk -snro TYPE "$root" 2>/dev/null | grep -qx crypt; then ok "Disk is encrypted"
+    else warn "Disk encryption not detected (it is chosen during install)"; fi
+
+    if systemctl is-active --quiet sshd; then warn "Remote login (SSH) is running"
+    else ok "Remote login (SSH) is not running"; fi
+}
+
+drives() {
+    echo "Raji Labs drives"
+    local label where
+    for label in HIVE TOOLS BACKUP VENTOY "PROJECT BACKUP"; do
+        where=$(lsblk --json --output LABEL,MOUNTPOINT |
+            jq -r --arg l "$label" '[.. | objects | select(.label? == $l) | .mountpoint // "plugged in: open it in the file manager"] | first // empty')
+        if [[ -n "$where" ]]; then ok "$label  $where"; else printf '  --    %s not connected\n' "$label"; fi
+    done
+}
+
+case "${1:-help}" in
+    check)  check ;;
+    drives) drives ;;
+    update) exec ujust update ;;
+    undo)   echo "The previous system version will load at next restart."; exec sudo bootc rollback ;;
+    *)      printf 'raji check    security check\nraji drives   find your Raji Labs drives\nraji update   update everything\nraji undo     go back to the previous system version\n' ;;
+esac
