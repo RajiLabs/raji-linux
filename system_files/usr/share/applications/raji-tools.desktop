@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Raji Tools
+Comment=Pick apps to install
+Exec=raji tools
+Icon=raji-labs
+Terminal=false
+Categories=System;

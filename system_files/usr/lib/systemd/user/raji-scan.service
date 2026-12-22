@@ -1,0 +1,7 @@
+[Unit]
+Description=Raji: virus-scan new downloads
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/raji-scan
+Nice=15
+IOSchedulingClass=idle

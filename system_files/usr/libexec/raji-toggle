@@ -1,0 +1,54 @@
+#!/bin/bash
+# System-wide protections. Accepts only the names below, and only on or off.
+# Usage: raji-toggle NAME state        (anyone)
+#        raji-toggle NAME on|off ...   (administrator; several pairs allowed)
+set -u
+RES=/etc/systemd/resolved.conf.d
+
+state() {
+    case "$1" in
+        firewall)  [[ "$(firewall-cmd --get-default-zone 2>/dev/null)" == public ]] ;;
+        dns)       [[ ! -e $RES/60-raji-dns.conf ]] ;;
+        adblock)   [[ -e $RES/70-raji-adblock.conf ]] ;;
+        hardening) [[ ! -e /etc/sysctl.d/60-raji-hardening.conf ]] ;;
+        usb)       systemctl is-enabled --quiet usbguard.service 2>/dev/null ;;
+        camera)    [[ -e /etc/modprobe.d/raji-camera.conf ]] ;;
+        *) echo "Unknown protection: $1" >&2; exit 2 ;;
+    esac
+}
+apply() {
+    case "$1:$2" in
+        firewall:on)   firewall-cmd --set-default-zone=public ;;
+        firewall:off)  firewall-cmd --set-default-zone=home ;;
+        dns:on)        rm -f /etc/systemd/resolved.conf.d/60-raji-dns.conf; systemctl restart systemd-resolved ;;
+        dns:off)       install -d $RES
+                       printf '[Resolve]\nDNSOverTLS=no\n' >$RES/60-raji-dns.conf; systemctl restart systemd-resolved ;;
+        adblock:on)    install -d $RES
+                       printf '[Resolve]\nDNS=194.242.2.3#adblock.dns.mullvad.net\nDNSOverTLS=yes\nDomains=~.\n' >$RES/70-raji-adblock.conf
+                       systemctl restart systemd-resolved ;;
+        adblock:off)   rm -f /etc/systemd/resolved.conf.d/70-raji-adblock.conf; systemctl restart systemd-resolved ;;
+        # An empty file in /etc replaces the one in /usr/lib. Takes effect at the next restart.
+        hardening:on)  rm -f /etc/sysctl.d/60-raji-hardening.conf ;;
+        hardening:off) install -d /etc/sysctl.d; : >/etc/sysctl.d/60-raji-hardening.conf ;;
+        # Everything plugged in right now stays allowed, so the keyboard and mouse keep working
+        usb:on)        local rules; rules=$(usbguard generate-policy) || return 1
+                       [[ -n "$rules" ]] || return 1
+                       install -m 0600 /dev/null /etc/usbguard/rules.conf
+                       printf '%s\n' "$rules" >/etc/usbguard/rules.conf
+                       systemctl enable --now usbguard.service ;;
+        usb:off)       systemctl disable --now usbguard.service ;;
+        camera:on)     echo 'install uvcvideo /bin/false' >/etc/modprobe.d/raji-camera.conf; modprobe -r uvcvideo 2>/dev/null || true ;;
+        camera:off)    rm -f /etc/modprobe.d/raji-camera.conf; modprobe uvcvideo ;;
+        *) echo "Not allowed: $1 $2" >&2; return 2 ;;
+    esac
+}
+
+[[ $# -ge 2 ]] || { echo "Usage: raji-toggle NAME on|off|state" >&2; exit 2; }
+if [[ "$2" == state ]]; then if state "$1"; then echo on; else echo off; fi; exit 0; fi
+[[ $EUID -eq 0 ]] || { echo "Changing this needs the administrator password." >&2; exit 1; }
+bad=0
+while [[ $# -ge 2 ]]; do
+    if apply "$1" "$2" >/dev/null; then logger -t raji "protection $1 turned $2"; else bad=1; echo "Could not turn $1 $2" >&2; fi
+    shift 2
+done
+exit $bad

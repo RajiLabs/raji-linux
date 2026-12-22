@@ -1,0 +1,29 @@
+#!/bin/bash
+# Virus-scans new files in Downloads. Infected files move to a locked folder; nothing is deleted.
+set -u
+dir="$HOME/Downloads"
+st="$HOME/.local/state/raji"; q="$HOME/.local/share/raji/quarantine"
+mkdir -p "$st" "$q"; chmod 700 "$q"
+[[ -d "$dir" ]] || exit 0
+[[ -e $st/scanned ]] || touch -d '1 hour ago' "$st/scanned"
+if ! compgen -G '/var/lib/clamav/main.c[vl]d' >/dev/null; then
+    [[ -e $st/no-defs ]] || notify-send -i raji-labs "Raji Security" "Virus definitions are still downloading. New files are not scanned yet."
+    touch "$st/no-defs"; exit 0
+fi
+sleep "${RAJI_SCAN_WAIT:-5}"
+touch "$st/scanning"
+failed=0
+while IFS= read -r -d '' f; do
+    clamscan --no-summary --infected --max-filesize=500M --max-scansize=500M -- "$f" >"$st/last-scan" 2>&1
+    case $? in
+        0) ;;
+        1) to="$q/$(date +%s)-$(basename -- "$f")"
+           if mv -- "$f" "$to"; then
+               chmod 400 -- "$to"
+               notify-send -u critical -i raji-labs "Threat blocked" "$(basename -- "$f") was moved to quarantine."
+           else notify-send -u critical -i raji-labs "Threat found" "Could not move $(basename -- "$f"). Do not open it."; fi ;;
+        *) failed=1 ;;
+    esac
+done < <(find "$dir" -type f -cnewer "$st/scanned" ! -name '*.part' ! -name '*.crdownload' -print0)
+if [[ $failed == 0 ]]; then mv -f "$st/scanning" "$st/scanned"
+else notify-send -i raji-labs "Raji Security" "Some new downloads could not be scanned."; fi

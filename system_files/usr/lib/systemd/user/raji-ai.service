@@ -1,0 +1,8 @@
+[Unit]
+Description=Raji AI: private local assistant
+[Service]
+# This PC only, no tools, no internet, and other websites are refused
+ExecStart=/usr/lib/raji-ai/llama-server -m %h/.local/share/raji/ai/Qwen3-4B-Q4_K_M.gguf --alias raji-ai --host 127.0.0.1 --port 8091 --cors-origins localhost --offline -ngl 99 -sm none -fa off -c 8192 --jinja --sleep-idle-seconds 300
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
