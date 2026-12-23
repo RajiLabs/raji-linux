@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Raji AI
+Comment=Private AI that runs on this PC
+Exec=raji ai
+Icon=raji-labs
+Terminal=true
+Categories=Utility;

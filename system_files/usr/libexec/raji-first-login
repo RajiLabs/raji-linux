@@ -1,0 +1,7 @@
+#!/bin/bash
+# Sets the Raji Linux wallpaper once per user. Change it afterwards and it stays changed.
+mark="$HOME/.local/state/raji/wallpaper-1"
+[[ -e "$mark" ]] && exit 0
+sleep 5
+plasma-apply-wallpaperimage /usr/share/wallpapers/RajiLinux/contents/images/3840x2160.jpg || exit 0
+mkdir -p "${mark%/*}" && touch "$mark"

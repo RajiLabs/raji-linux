@@ -1,0 +1,9 @@
+#!/bin/bash
+# Runs the security check and speaks up only when something changed
+set -u
+st="$HOME/.local/state/raji"; mkdir -p "$st"
+raji check | grep CHECK | sed 's/\x1b\[[0-9;]*m//g' >"$st/issues.new"
+if [[ -s $st/issues.new ]] && ! cmp -s "$st/issues.new" "$st/issues"; then
+    notify-send -i raji-labs "Raji Security" "$(sed 's/^ *CHECK *//' "$st/issues.new")"
+fi
+mv -f "$st/issues.new" "$st/issues"

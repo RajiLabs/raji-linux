@@ -1,12 +1,12 @@
 #!/bin/bash
-# raji: the Raji Linux control command
+# raji: the Raji Linux OS control command
 set -u
 
 ok()   { printf '  \e[32mOK\e[0m    %s\n' "$1"; }
 warn() { printf '  \e[33mCHECK\e[0m %s\n' "$1"; }
 
 check() {
-    echo "Raji Linux security check"
+    echo "Raji Linux OS security check"
     if [[ "$(getenforce 2>/dev/null)" == Enforcing ]]; then ok "App confinement (SELinux) is on"
     else warn "App confinement (SELinux) is not enforcing"; fi
 
@@ -35,10 +35,95 @@ drives() {
     done
 }
 
+names=(firewall dns hardening scan daily adblock usb camera)
+declare -A text=(
+    [firewall]="Firewall: block incoming connections (off allows sharing at home)"
+    [dns]="Encrypted DNS when the network supports it"
+    [hardening]="System hardening (changes apply after a restart)"
+    [scan]="Virus-scan new downloads"
+    [daily]="Daily security check"
+    [adblock]="Block ads and trackers (sends website lookups to Mullvad DNS)"
+    [usb]="Block new USB devices (what is plugged in now stays allowed)"
+    [camera]="Block webcams"
+)
+unit() { case "$1" in scan) echo raji-scan.path ;; daily) echo raji-daily.timer ;; esac; }
+is_on() {
+    if [[ -n "$(unit "$1")" ]]; then
+        if systemctl --user is-active --quiet "$(unit "$1")"; then echo on; else echo off; fi
+    else /usr/libexec/raji-toggle "$1" state; fi
+}
+security() {
+    local n s picked want sys=() args=()
+    declare -A was=()
+    for n in "${names[@]}"; do s=$(is_on "$n"); was[$n]=$s; args+=("$n" "${text[$n]}" "$s"); done
+    picked=$(kdialog --title "Raji Security" --icon raji-labs --separate-output --geometry 640x420 --checklist "Tick what you want on, then press OK." "${args[@]}") || return 0
+    for n in "${names[@]}"; do
+        if grep -qx "$n" <<<"$picked"; then want=on; else want=off; fi
+        [[ $want == "${was[$n]}" ]] && continue
+        if [[ -n "$(unit "$n")" ]]; then
+            if [[ $want == on ]]; then systemctl --user unmask "$(unit "$n")"; systemctl --user start "$(unit "$n")"
+            else systemctl --user mask --now "$(unit "$n")"; fi
+        else sys+=("$n" "$want"); fi
+    done
+    if [[ ${#sys[@]} -gt 0 ]]; then
+        pkexec /usr/libexec/raji-toggle "${sys[@]}" || { kdialog --title "Raji Security" --error "Some changes were not made."; return 1; }
+    fi
+    kdialog --title "Raji Security" --passivepopup "Your choices are saved." 5
+}
+tools() {
+    local picked
+    picked=$(kdialog --title "Raji Tools" --icon raji-labs --separate-output --geometry 560x340 --checklist "Tick the free apps to install." \
+        org.libreoffice.LibreOffice "LibreOffice: documents and spreadsheets" off \
+        org.gnucash.GnuCash "GnuCash: bookkeeping and invoices" off \
+        org.kde.okular "Okular: read and sign PDFs" off \
+        org.gnome.World.PikaBackup "Pika Backup: encrypted backups" off \
+        org.remmina.Remmina "Remmina: remote desktop" off) || return 0
+    [[ -n "$picked" ]] || return 0
+    # shellcheck disable=SC2086
+    if flatpak install -y --noninteractive flathub $picked; then kdialog --title "Raji Tools" --msgbox "Installed. Find them in the start menu."
+    else kdialog --title "Raji Tools" --error "Some apps could not be installed. Check your connection and try again."; return 1; fi
+}
+
+MODEL=Qwen3-4B-Q4_K_M.gguf
+MODEL_SHA=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+ai() {
+    local d="$HOME/.local/share/raji/ai" yes
+    case "${1:-start}" in
+        off) systemctl --user stop raji-ai.service; echo "Raji AI is off."; return ;;
+        remove) systemctl --user stop raji-ai.service
+                rm -f "${d:?}/${MODEL:?}" "${d:?}/${MODEL:?}.part"; echo "Raji AI's model is removed."; return ;;
+        start) ;;
+        *) echo "Use: raji ai, raji ai off, or raji ai remove"; return 2 ;;
+    esac
+    mkdir -p "$d"
+    if [[ ! -e "$d/$MODEL" ]]; then
+        read -rp "Raji AI needs a one-time 2.5 GB download. Start it? (y/n) " yes
+        [[ "$yes" == [yY]* ]] || return 0
+        curl -fL --retry 5 -C - -o "$d/$MODEL.part" "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/$MODEL" ||
+            echo "The connection dropped."
+        echo "Checking the download..."
+        if ! echo "$MODEL_SHA  $d/$MODEL.part" | sha256sum --check --status; then
+            echo "The file is incomplete or not genuine. Run 'raji ai' to continue, or 'raji ai remove' to start over."; read -rp "Press Enter."; return 1
+        fi
+        mv "$d/$MODEL.part" "$d/$MODEL"
+    fi
+    systemctl --user start raji-ai.service
+    echo "Loading Raji AI..."
+    for _ in {1..90}; do
+        curl -fsS -o /dev/null http://127.0.0.1:8091/health 2>/dev/null && { xdg-open http://127.0.0.1:8091; return; }
+        sleep 1
+    done
+    echo "It did not start. Details: journalctl --user -u raji-ai"; read -rp "Press Enter."; return 1
+}
+
 case "${1:-help}" in
     check)  check ;;
     drives) drives ;;
+    security) security ;;
+    tools)  tools ;;
+    ai)     ai "${2:-start}" ;;
     update) exec ujust update ;;
+    legal)  exec less /usr/share/doc/raji-linux-os/NOTICE ;;
     undo)   echo "The previous system version will load at next restart."; exec sudo bootc rollback ;;
-    *)      printf 'raji check    security check\nraji drives   find your Raji Labs drives\nraji update   update everything\nraji undo     go back to the previous system version\n' ;;
+    *)      printf 'raji security turn protections on or off\nraji tools    pick apps to install\nraji ai       private AI on this PC (also: raji ai off)\nraji check    security check\nraji drives   find your Raji Labs drives\nraji update   update everything\nraji undo     go back to the previous system version\nraji legal    licenses and trademarks\n' ;;
 esac

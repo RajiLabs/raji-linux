@@ -1,0 +1,5 @@
+[Unit]
+Description=Raji: security check
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/raji-daily

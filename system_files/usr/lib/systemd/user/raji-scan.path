@@ -1,0 +1,6 @@
+[Unit]
+Description=Raji: watch Downloads for new files
+[Path]
+PathChanged=%h/Downloads
+[Install]
+WantedBy=default.target
