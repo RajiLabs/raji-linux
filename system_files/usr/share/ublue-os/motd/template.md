@@ -1,5 +1,5 @@
 # Welcome to Raji Linux OS
-Version 0.2, built on Bazzite
+Version 0.2.1, built on Bazzite
 `${MOTD_GREENBOOT}`
 
 |  Command | Description |

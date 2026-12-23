@@ -1,6 +1,6 @@
 # Raji Linux OS: send the current version to GitHub as a TEST build. It is built and checked, but not released:
 # installed systems keep the current version until the test is merged.
-param([string]$Version = '0.2')
+param([string]$Version = '0.2.1')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $branch = "v$Version"
