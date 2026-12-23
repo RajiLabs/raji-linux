@@ -16,7 +16,7 @@ The Raji Labs name, logo and artwork are not open source. See NOTICE.
 Back up the signing key folder offline. If it is lost, installed PCs will reject future updates.
 
 ## New in 0.2
-- Raji Linux OS wallpaper
+- Raji Linux OS wallpaper, icon and welcome banner
 - Raji Security: a toggle for each protection. On by default: firewall, encrypted DNS, hardening, download virus scan, daily check. Off by default: ad blocking, USB blocking, webcam blocking
 - Raji Tools: optional office, bookkeeping, PDF, backup and remote desktop apps; repair tools testdisk, ddrescue, nmap and smartmontools
 - Raji AI: private assistant, on this PC only. The 2.5 GB model downloads only when asked for
