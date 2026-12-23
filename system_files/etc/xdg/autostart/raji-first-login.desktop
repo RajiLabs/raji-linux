@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Raji Linux first login
+Name=Raji Linux OS first login
 Exec=/usr/libexec/raji-first-login
 OnlyShowIn=KDE;
 NoDisplay=true

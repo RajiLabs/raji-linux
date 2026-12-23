@@ -1,0 +1,28 @@
+Raji Linux OS
+Copyright 2026 RajiLabs LLC
+
+LINUX TRADEMARK
+Linux(R) is the registered trademark of Linus Torvalds in the U.S. and other countries.
+
+RAJI LABS BRAND: NOT OPEN SOURCE
+The LICENSE file covers the build recipe and scripts only. It does not cover the Raji Labs
+name and logo, or any artwork showing them, including:
+  system_files/usr/share/wallpapers/RajiLinux/
+  system_files/usr/share/icons/hicolor/256x256/apps/raji-labs.png
+All rights in those are reserved by RajiLabs LLC. If you share a changed version of this
+system, remove them and use your own name.
+
+INDEPENDENT PROJECT
+Raji Linux OS is built on Bazzite by Universal Blue and on Fedora. It is not affiliated with,
+endorsed by or supported by them, or by Bitwarden, Mullvad, Valve or any other company named
+here. All trademarks belong to their owners.
+
+OPEN-SOURCE SOFTWARE INSIDE
+Each program keeps its own license. License files are in /usr/share/licenses, and also:
+  Build template   Universal Blue image-template   Apache-2.0   LICENSE in this repo
+  PowerShell       Microsoft                       MIT          /usr/lib/powershell
+  llama.cpp        ggml-org                        MIT          /usr/lib/raji-ai
+  Raji AI model    Qwen3-4B by Alibaba Cloud       Apache-2.0   downloaded by the user from Hugging Face
+
+NO WARRANTY
+Provided as is, without warranty of any kind. Keep backups.

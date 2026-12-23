@@ -1,5 +1,5 @@
 #!/bin/bash
-# Raji Linux build recipe. Runs once, inside the image, on GitHub's servers.
+# Raji Linux OS build recipe. Runs once, inside the image, on GitHub's servers.
 set -ouex pipefail
 
 KEY=/ctx/system_files/etc/pki/containers/raji-linux.pub
@@ -39,14 +39,19 @@ tar -xzf /tmp/ai.tgz -C /usr/lib/raji-ai --strip-components=1 --no-same-owner
 if ldd /usr/lib/raji-ai/llama-server /usr/lib/raji-ai/libggml-vulkan.so | grep 'not found'; then exit 1; fi
 /usr/lib/raji-ai/llama-server --version
 
+### Legal notices travel with the system
+install -Dm 0644 /ctx/NOTICE /usr/share/doc/raji-linux-os/NOTICE
+test -s /usr/lib/powershell/LICENSE.txt
+test -s /usr/lib/raji-ai/LICENSE
+
 ### Identity. ID stays "bazzite" so upstream tools and updates keep working.
 sed -i \
-    -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Raji Linux 0.2 (based on Bazzite)"|' \
+    -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Raji Linux OS 0.2 (based on Bazzite)"|' \
     -e 's|^DEFAULT_HOSTNAME=.*|DEFAULT_HOSTNAME="raji"|' \
     /usr/lib/os-release
-grep -q 'Raji Linux' /usr/lib/os-release
+grep -q 'Raji Linux OS' /usr/lib/os-release
 
-### Only accept Raji Linux updates signed with our key
+### Only accept Raji Linux OS updates signed with our key
 POLICY=/etc/containers/policy.json
 jq '.transports.docker["ghcr.io/rajilabs/raji-linux"] = [{
       "type": "sigstoreSigned",

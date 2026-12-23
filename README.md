@@ -1,7 +1,9 @@
-# Raji Linux 0.2
+# Raji Linux OS 0.2
 
 A security-first, Windows-friendly desktop built on Bazzite.
 Independent project; not affiliated with or endorsed by Bazzite or Universal Blue.
+Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries.
+The Raji Labs name, logo and artwork are not open source. See NOTICE.
 
 ## Build
 1. Run `setup.ps1` once on Windows. It creates the signing key, the repo, and starts the build.
@@ -14,7 +16,7 @@ Independent project; not affiliated with or endorsed by Bazzite or Universal Blu
 Back up the signing key folder offline. If it is lost, installed PCs will reject future updates.
 
 ## New in 0.2
-- Raji Linux wallpaper
+- Raji Linux OS wallpaper
 - Raji Security: a toggle for each protection. On by default: firewall, encrypted DNS, hardening, download virus scan, daily check. Off by default: ad blocking, USB blocking, webcam blocking
 - Raji Tools: optional office, bookkeeping, PDF, backup and remote desktop apps; repair tools testdisk, ddrescue, nmap and smartmontools
 - Raji AI: private assistant, on this PC only. The 2.5 GB model downloads only when asked for
@@ -23,7 +25,7 @@ Back up the signing key folder offline. If it is lost, installed PCs will reject
 Virus scanning skips parts of files over 500 MB. Quarantine folder: ~/.local/share/raji/quarantine
 
 ## What 0.1 changed
-- Raji Linux name and `raji` default hostname
+- Raji Linux OS name and `raji` default hostname
 - Updates accepted only when signed with the Raji Labs key
 - Inbound connections blocked by default; SSH off
 - Kernel hardening that leaves Steam and Flatpak sandboxes working
