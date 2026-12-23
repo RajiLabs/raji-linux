@@ -5,11 +5,13 @@
     -Action SecureBoot  turn Secure Boot on (only after enrolling the key inside the VM)
     -Action Repair      rebuild the VM's settings around its existing disk (the installed system is kept)
     -Action Remove      delete the VM and its virtual disk (the installer is kept)
+    -Installer FILE     with Start: test your own Raji Linux OS installer in a separate, new VM
   Needs an administrator window and Hyper-V.
 #>
 param([ValidateSet('Start', 'Stop', 'SecureBoot', 'Repair', 'Remove')][string]$Action = 'Start',
-      [string]$Name = 'RajiLinux-Test', [string]$Folder = 'C:\RajiLabs\RajiLabs-VMs', [int]$MemoryGB = 8, [int]$Cpu = 4, [int]$DiskGB = 100)
+      [string]$Name = 'RajiLinux-Test', [string]$Installer = '', [string]$Folder = 'C:\RajiLabs\RajiLabs-VMs', [int]$MemoryGB = 8, [int]$Cpu = 4, [int]$DiskGB = 100)
 $ErrorActionPreference = 'Stop'
+if ($Installer -and -not $PSBoundParameters.ContainsKey('Name')) { $Name = 'RajiInstaller-Test' }
 $isoName = 'bazzite-stable-live-amd64.iso'      # KDE desktop, AMD graphics
 $url = "https://download.bazzite.gg/$isoName"
 function Say($t, $c = 'Gray') { Write-Host $t -ForegroundColor $c }
@@ -79,7 +81,16 @@ if ($Action -eq 'Remove') {
 if (-not $vm) {
     New-Item -ItemType Directory -Force $Folder | Out-Null
     $iso = Join-Path $Folder $isoName
-    if (-not (Test-Path -LiteralPath $iso)) {
+    if ($Installer) {
+        if (-not (Test-Path -LiteralPath $Installer)) { throw "Installer not found: $Installer" }
+        $iso = (Resolve-Path -LiteralPath $Installer).ProviderPath
+        if (-not (Test-Path -LiteralPath "$iso-CHECKSUM")) { throw "The checksum file is missing: $iso-CHECKSUM" }
+        Say 'Checking the installer...'
+        $want = ((Get-Content -LiteralPath "$iso-CHECKSUM" -Raw).Trim() -split '\s+')[0]
+        if ((Get-FileHash -LiteralPath $iso -Algorithm SHA256).Hash -ne $want) { throw 'The installer is damaged or incomplete. Download it again.' }
+        Say 'The installer is complete.' Green
+    }
+    elseif (-not (Test-Path -LiteralPath $iso)) {
         $free = [math]::Round((Get-Item -LiteralPath $Folder).PSDrive.Free / 1GB)
         if ($free -lt 80) { throw "Only $free GB free on that drive. The test needs about 80 GB." }
         Say 'The Bazzite installer is a very large download, several GB. Use home Wi-Fi or a cable, not a phone hotspot.' Yellow
@@ -112,6 +123,12 @@ if ((Get-VM -Name $Name).State -ne 'Running') { Start-VM -Name $Name }
 Start-Process vmconnect.exe -ArgumentList 'localhost', $Name
 Say ''
 Say 'The VM window is opening. INSIDE that window:' Cyan
+if ($Installer) {
+    Say '  1. Choose Install Raji Linux OS, then install on the one disk shown. It is the empty virtual disk.'
+    Say '  2. Restart when it finishes. If a blue screen about keys appears: Enroll MOK, Continue, Yes, password universalblue.'
+    Say '  3. Open Terminal and type:  raji check'
+    return
+}
 Say '  1. Install Bazzite on the one disk shown. It is the empty virtual disk.'
 Say '     Turn on disk encryption if you want to test it. Restart when it finishes.'
 Say '  2. If a blue screen about keys appears, choose Continue boot.'

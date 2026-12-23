@@ -1,4 +1,4 @@
-# Raji Linux OS 0.2
+# Raji Linux OS 0.2.1
 
 A security-first, Windows-friendly desktop built on Bazzite.
 Independent project; not affiliated with or endorsed by Bazzite or Universal Blue.
@@ -11,7 +11,8 @@ The Raji Labs name, logo and artwork are not open source. See NOTICE.
 3. Test in a virtual machine first: install stock Bazzite KDE in the VM, then run
    `sudo bootc switch ghcr.io/rajilabs/raji-linux:latest` and restart.
    Check that it starts, `raji check` runs, and `raji undo` goes back.
-4. Only after the VM passes: Actions > "Build disk images" > amd64 makes an installer ISO.
+4. Installer: Actions > "Build installer" > Run workflow. Test it in a VM before any real PC:
+   `test-vm.ps1 -Installer PATH-TO-ISO`
 
 Back up the signing key folder offline. If it is lost, installed PCs will reject future updates.
 

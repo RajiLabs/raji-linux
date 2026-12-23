@@ -46,7 +46,7 @@ test -s /usr/lib/raji-ai/LICENSE
 
 ### Identity. ID stays "bazzite" so upstream tools and updates keep working.
 sed -i \
-    -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Raji Linux OS 0.2 (based on Bazzite)"|' \
+    -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Raji Linux OS 0.2.1 (based on Bazzite)"|' \
     -e 's|^DEFAULT_HOSTNAME=.*|DEFAULT_HOSTNAME="raji"|' \
     /usr/lib/os-release
 grep -q 'Raji Linux OS' /usr/lib/os-release

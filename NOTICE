@@ -9,6 +9,7 @@ The LICENSE file covers the build recipe and scripts only. It does not cover the
 name and logo, or any artwork showing them, including:
   system_files/usr/share/wallpapers/RajiLinux/
   system_files/usr/share/icons/hicolor/256x256/apps/raji-labs.png
+  installer/icon.svg, installer/icon-symbolic.svg and installer/logo.png
 All rights in those are reserved by RajiLabs LLC. If you share a changed version of this
 system, remove them and use your own name.
 Lettering in that artwork uses the Michroma font, SIL Open Font License 1.1.
@@ -21,6 +22,7 @@ here. All trademarks belong to their owners.
 OPEN-SOURCE SOFTWARE INSIDE
 Each program keeps its own license. License files are in /usr/share/licenses, and also:
   Build template   Universal Blue image-template   Apache-2.0   LICENSE in this repo
+  Installer        Bazzite live installer          Apache-2.0   changed by installer/brand.sh
   PowerShell       Microsoft                       MIT          /usr/lib/powershell
   llama.cpp        ggml-org                        MIT          /usr/lib/raji-ai
   Raji AI model    Qwen3-4B by Alibaba Cloud       Apache-2.0   downloaded by the user from Hugging Face
